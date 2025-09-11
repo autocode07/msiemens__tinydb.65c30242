@@ -517,10 +517,6 @@ class SmartCacheTable(Table):
             # Update query cache
             for query in self._query_cache:
                 results = self._query_cache[query]
-                try:
-                    results.remove(data[eid])
-                except ValueError:
-                    pass
 
             # Remove element
             data.pop(eid)
