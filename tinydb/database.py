@@ -145,19 +145,6 @@ class TinyDB(object):
         # Write all tables
         self._storage.write(values)
 
-    # Methods that are executed on the default table
-    # Because magic methods are not handlet by __getattr__ we need to forward
-    # them manually here
-
-    def __len__(self):
-        """
-        Get the total number of elements in the DB.
-
-        >>> len(db)
-        0
-        """
-        return len(self._table)
-
     def __enter__(self):
         """
         See :meth:`.Table.__enter__`
