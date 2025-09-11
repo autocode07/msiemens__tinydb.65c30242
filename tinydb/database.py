@@ -276,12 +276,6 @@ class Table(object):
         self._query_cache.clear()
         self._db._write(values, self.name)
 
-    def __len__(self):
-        """
-        Get the total number of elements in the table.
-        """
-        return len(self._read())
-
     def all(self):
         """
         Get all elements stored in the table.
@@ -357,25 +351,6 @@ class Table(object):
 
         self._write({})
         self._last_id = 0
-
-    def search(self, cond):
-        """
-        Search for all elements matching a 'where' cond.
-
-        :param cond: the condition to check against
-        :type cond: Query
-
-        :returns: list of matching elements
-        :rtype: list[Element]
-        """
-
-        if cond in self._query_cache:
-            return self._query_cache[cond]
-
-        elements = [e for e in self.all() if cond(e)]
-        self._query_cache[cond] = elements
-
-        return elements
 
     def get(self, cond=None, eid=None):
         """
