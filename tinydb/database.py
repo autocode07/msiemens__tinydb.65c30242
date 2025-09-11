@@ -162,7 +162,7 @@ class TinyDB(object):
         """
         See :meth:`.Table.__enter__`
         """
-        return self._table.__enter__()
+        return self
 
     def __exit__(self, *args):
         """
