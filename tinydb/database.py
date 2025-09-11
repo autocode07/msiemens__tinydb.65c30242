@@ -177,7 +177,7 @@ class TinyDB(object):
         return getattr(self._table, name)
 
 
-class Table(object):
+class Table():
     """
     Represents a single TinyDB Table.
     """
