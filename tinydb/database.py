@@ -486,9 +486,9 @@ class SmartCacheTable(Table):
         # See Table.update
 
         if callable(fields):
-            _update = lambda data, eid: fields(data[eid])
-        else:
             _update = lambda data, eid: data[eid].update(fields)
+        else:
+            _update = lambda data, eid: fields(data[eid])
 
         def process(data, eid):
             old_value = data[eid].copy()
