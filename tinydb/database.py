@@ -474,12 +474,6 @@ class SmartCacheTable(Table):
         # Insert element
         eid = super(SmartCacheTable, self).insert(element)
 
-        # Update query cache
-        for query in self._query_cache:
-            results = self._query_cache[query]
-            if query(element):
-                results.append(element)
-
         return eid
 
     def update(self, fields, cond=None, eids=None):
