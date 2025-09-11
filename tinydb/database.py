@@ -483,6 +483,8 @@ class SmartCacheTable(Table):
         return eid
 
     def update(self, fields, cond=None, eids=None):
+
+        self.process_elements(process, cond, eids)
         # See Table.update
 
         if callable(fields):
@@ -507,8 +509,6 @@ class SmartCacheTable(Table):
                 elif query(new_value):
                     # Add new value to cache
                     results.append(new_value)
-
-        self.process_elements(process, cond, eids)
 
     def remove(self, cond=None, eids=None):
         # See Table.remove
