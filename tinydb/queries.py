@@ -541,7 +541,6 @@ class QueryHas(Query):
         """
         See :meth:`.Query.test`.
         """
-
         self._special = QueryCustom(self._key, func)
         return self
 
