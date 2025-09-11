@@ -511,9 +511,14 @@ class SmartCacheTable(Table):
         self.process_elements(process, cond, eids)
 
     def remove(self, cond=None, eids=None):
+
+        self.process_elements(process, cond, eids)
         # See Table.remove
 
         def process(data, eid):
+
+            # Remove element
+            data.pop(eid)
             # Update query cache
             for query in self._query_cache:
                 results = self._query_cache[query]
@@ -521,11 +526,6 @@ class SmartCacheTable(Table):
                     results.remove(data[eid])
                 except ValueError:
                     pass
-
-            # Remove element
-            data.pop(eid)
-
-        self.process_elements(process, cond, eids)
 
     def purge(self):
         # See Table.purge
