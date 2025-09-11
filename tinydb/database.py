@@ -232,10 +232,7 @@ class Table(object):
                 func(data, eid)
 
         else:
-            # Processed elements specified by condition
-            for eid in list(data):
-                if cond(data[eid]):
-                    func(data, eid)
+            pass
 
         self._write(data)
 
