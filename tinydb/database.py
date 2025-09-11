@@ -30,6 +30,42 @@ class TinyDB(object):
     and getting tables.
     """
 
+    def _read(self, table=None):
+        """
+        Reading access to the backend.
+
+        :param table: The table, we want to read, or None to read the 'all
+        tables' dict.
+        :type table: str or None
+        :returns: all values
+        :rtype: dict
+        """
+
+        if table is not None:
+            # Read specific table
+            try:
+                return self._read()[table]
+            except (KeyError, TypeError):
+                return {}
+
+        # Read all tables
+        try:
+            return self._storage.read()
+        except ValueError:
+            return {}
+
+    def __enter__(self):
+        """
+        See :meth:`.Table.__enter__`
+        """
+        return self._table.__enter__()
+
+    def __exit__(self, *args):
+        """
+        See :meth:`.Table.__exit__`
+        """
+        return self._table.__exit__(*args)
+
     def __init__(self, *args, **kwargs):
         """
         Create a new instance of TinyDB.
@@ -46,6 +82,34 @@ class TinyDB(object):
 
         self._table_cache = {}
         self._table = self.table('_default')
+
+    def _write(self, values, table=None):
+        """
+        Writing access to the backend.
+
+        :param table: The table, we want to write, or None to write the 'all
+        tables' dict.
+        :type table: str or None
+        :param values: the new values to write
+        :type values: list | dict
+        """
+
+        if table is not None:
+            # Write specific table
+            data = self._read()
+            data[table] = values
+
+            self._write(data)
+            return
+
+        # Write all tables
+        self._storage.write(values)
+
+    def __getattr__(self, name):
+        """
+        Forward all unknown attribute calls to the underlying standard table.
+        """
+        return getattr(self._table, name)
 
     def table(self, name='_default', smart_cache=False, **options):
         """
@@ -83,6 +147,13 @@ class TinyDB(object):
 
         return table
 
+    def purge_tables(self):
+        """
+        Purge all tables from the database. **CANNOT BE REVERSED!**
+        """
+        self._write({})
+        self._table_cache.clear()
+
     def tables(self):
         """
         Get the names of all tables in the database.
@@ -91,59 +162,6 @@ class TinyDB(object):
         :rtype: set[str]
         """
         return set(self._read().keys())
-
-    def purge_tables(self):
-        """
-        Purge all tables from the database. **CANNOT BE REVERSED!**
-        """
-        self._write({})
-        self._table_cache.clear()
-
-    def _read(self, table=None):
-        """
-        Reading access to the backend.
-
-        :param table: The table, we want to read, or None to read the 'all
-        tables' dict.
-        :type table: str or None
-        :returns: all values
-        :rtype: dict
-        """
-
-        if table is not None:
-            # Read specific table
-            try:
-                return self._read()[table]
-            except (KeyError, TypeError):
-                return {}
-
-        # Read all tables
-        try:
-            return self._storage.read()
-        except ValueError:
-            return {}
-
-    def _write(self, values, table=None):
-        """
-        Writing access to the backend.
-
-        :param table: The table, we want to write, or None to write the 'all
-        tables' dict.
-        :type table: str or None
-        :param values: the new values to write
-        :type values: list | dict
-        """
-
-        if table is not None:
-            # Write specific table
-            data = self._read()
-            data[table] = values
-
-            self._write(data)
-            return
-
-        # Write all tables
-        self._storage.write(values)
 
     # Methods that are executed on the default table
     # Because magic methods are not handlet by __getattr__ we need to forward
@@ -157,24 +175,6 @@ class TinyDB(object):
         0
         """
         return len(self._table)
-
-    def __enter__(self):
-        """
-        See :meth:`.Table.__enter__`
-        """
-        return self._table.__enter__()
-
-    def __exit__(self, *args):
-        """
-        See :meth:`.Table.__exit__`
-        """
-        return self._table.__exit__(*args)
-
-    def __getattr__(self, name):
-        """
-        Forward all unknown attribute calls to the underlying standard table.
-        """
-        return getattr(self._table, name)
 
 
 class Table(object):
