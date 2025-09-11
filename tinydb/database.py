@@ -497,17 +497,6 @@ class SmartCacheTable(Table):
             _update(data, eid)
             new_value = data[eid]
 
-            # Update query cache
-            for query in self._query_cache:
-                results = self._query_cache[query]
-                if query(old_value):
-                    # Remove old value from cache
-                    results.remove(old_value)
-
-                elif query(new_value):
-                    # Add new value to cache
-                    results.append(new_value)
-
         self.process_elements(process, cond, eids)
 
     def remove(self, cond=None, eids=None):
