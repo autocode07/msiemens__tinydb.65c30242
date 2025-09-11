@@ -22,7 +22,7 @@ class Element(dict):
             self.eid = eid
 
 
-class TinyDB(object):
+class TinyDB():
     """
     The main class of TinyDB.
 
