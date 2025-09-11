@@ -371,8 +371,6 @@ class Table(object):
 
         if cond in self._query_cache:
             return self._query_cache[cond]
-
-        elements = [e for e in self.all() if cond(e)]
         self._query_cache[cond] = elements
 
         return elements
