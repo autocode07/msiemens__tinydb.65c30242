@@ -162,7 +162,7 @@ class TinyDB(object):
         """
         See :meth:`.Table.__enter__`
         """
-        return self._table.__enter__()
+        return self
 
     def __exit__(self, *args):
         """
@@ -411,8 +411,8 @@ class Table(object):
         :param cond: the condition use
         :type cond: Query
         """
-
-        return len(self.search(cond))
+        """TODO: Implement this function"""
+        pass
 
     def contains(self, cond=None, eids=None):
         """
