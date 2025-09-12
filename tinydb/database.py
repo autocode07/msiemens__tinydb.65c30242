@@ -177,7 +177,7 @@ class TinyDB(object):
         return getattr(self._table, name)
 
 
-class Table(object):
+class Table():
     """
     Represents a single TinyDB Table.
     """
@@ -315,8 +315,16 @@ class Table(object):
         :param elements: a list of elements to insert
         :returns: a list containing the inserted elements' IDs
         """
-
-        return [self.insert(element) for element in elements]
+        eids = []
+        data = self._read()
+    
+        for element in elements:
+            eid = self._get_next_id()
+            data[eid] = element
+            eids.append(eid)
+    
+        self._write(data)
+        return eids
 
     def remove(self, cond=None, eids=None):
         """
