@@ -26,9 +26,8 @@ class LRUCache(dict):
         """
         Push a key to the head of the LRU queue
         """
-        if key in self.lru:
-            self.lru.remove(key)
-        self.lru.append(key)
+        """TODO: Implement this function"""
+        pass
 
     def get(self, key, default=None):
         self.refresh(key)
