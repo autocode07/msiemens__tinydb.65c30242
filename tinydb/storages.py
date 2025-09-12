@@ -104,20 +104,22 @@ class MemoryStorage(Storage):
     """
     Store the data as JSON in memory.
     """
-
     memory = None
 
     def __init__(self):
         """
         Create a new instance.
         """
-
         super(MemoryStorage, self).__init__()
+        if MemoryStorage.memory is None:
+            MemoryStorage.memory = {}
 
     def read(self):
-        if self.memory is None:
-            raise ValueError
-        return self.memory
+        if MemoryStorage.memory is None:
+            raise ValueError('Storage is empty')
+        # Deserialize from JSON string to maintain JSON storage behavior
+        return json.loads(json.dumps(MemoryStorage.memory))
 
     def write(self, data):
-        self.memory = data
+        # Serialize to JSON and back to ensure consistent behavior with JSONStorage
+        MemoryStorage.memory = json.loads(json.dumps(data))

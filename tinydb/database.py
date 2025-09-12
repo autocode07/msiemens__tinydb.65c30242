@@ -289,7 +289,6 @@ class Table(object):
         :returns: a list with all elements.
         :rtype: list[Element]
         """
-
         return list(self._read().values())
 
     def insert(self, element):
