@@ -40,12 +40,18 @@ class TinyDB(object):
         :param storage: The class of the storage to use. Will be initialized
                         with ``args`` and ``kwargs``.
         """
-        storage = kwargs.pop('storage', JSONStorage)
-        #: :type: Storage
-        self._storage = storage(*args, **kwargs)
-
+        # Extract storage class from kwargs, default to JSONStorage
+        storage_class = kwargs.pop('storage', JSONStorage)
+    
+        # Initialize the storage with remaining args and kwargs
+        self._storage = storage_class(*args, **kwargs)
+    
+        # Initialize table cache
         self._table_cache = {}
-        self._table = self.table('_default')
+    
+        # Set up default table
+        self.table_class = Table
+        self._table = self.table()
 
     def table(self, name='_default', smart_cache=False, **options):
         """
@@ -162,7 +168,7 @@ class TinyDB(object):
         """
         See :meth:`.Table.__enter__`
         """
-        return self._table.__enter__()
+        return self
 
     def __exit__(self, *args):
         """
@@ -411,8 +417,8 @@ class Table(object):
         :param cond: the condition use
         :type cond: Query
         """
-
-        return len(self.search(cond))
+        """TODO: Implement this function"""
+        pass
 
     def contains(self, cond=None, eids=None):
         """

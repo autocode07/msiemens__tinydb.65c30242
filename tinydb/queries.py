@@ -341,7 +341,6 @@ class Query(AndOrMixin):
 
         :rtype: QueryOr
         """
-
         return super(Query, self).__or__(other)
 
     def __call__(self, element):
