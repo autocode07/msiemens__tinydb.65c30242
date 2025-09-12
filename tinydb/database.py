@@ -411,7 +411,6 @@ class Table(object):
         :param cond: the condition use
         :type cond: Query
         """
-
         return len(self.search(cond))
 
     def contains(self, cond=None, eids=None):

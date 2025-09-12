@@ -176,74 +176,6 @@ class Query(AndOrMixin):
         self._repr = '\'{0}\' has any {1}'.format(self._key, cond)
         return self
 
-    def all(self, cond):
-        """
-        Checks if a condition is met by any element in a list,
-        where a condition can also be a sequence (e.g. list).
-
-        >>> where('f1').all(where('f2') == 1)
-        'f1' all have 'f2' == 1
-
-        Matches::
-
-            {'f1': [{'f2': 1}, {'f2': 1}]}
-
-        >>> where('f1').all([{'f2': 1}, {'f3': 2}])
-        'f1' all have [{'f2': 1}, {'f3': 2}]
-
-        Matches::
-
-            {'f1': [{'f2': 1}, {'f3': 2}]}
-            {'f1': [{'f2': 1}, {'f3': 2}, {'f4': 3}]}
-
-        :param cond: The condition to check
-        :rtype: tinydb.queries.Query
-        """
-        # Check for condition type
-        if callable(cond):
-            def _cmp(value):
-                return is_sequence(value) and all(cond(e) for e in value)
-        else:
-            def _cmp(value):
-                return is_sequence(value) and all(e in value for e in cond)
-
-        self._cmp = _cmp
-        self._repr = '\'{0}\' all have {1}'.format(self._key, cond)
-        return self
-
-    def __eq__(self, other):
-        """
-        Test a dict value for equality.
-
-        >>> where('f1') == 42
-        'f1' == 42
-        """
-
-        if isinstance(other, Query):
-            return self._repr == other._repr
-
-        if sys.version_info <= (3, 0):  # pragma: no cover
-            # Special UTF-8 handling on Python 2
-            def _cmp(value):
-                with catch_warning(UnicodeWarning):
-                    try:
-                        return value == other
-                    except UnicodeWarning:
-                        # Dealing with a case, where 'value' or 'other'
-                        # is unicode and the other is a byte string.
-                        if isinstance(value, str):
-                            return value.decode('utf-8') == other
-                        elif isinstance(other, str):
-                            return value == other.decode('utf-8')
-
-            self._cmp = _cmp
-
-        else:  # pragma: no cover
-            self._cmp = lambda value: value == other
-
-        self._update_repr('==', other)
-        return self
-
     def __ne__(self, other):
         """
         Test a dict value for inequality.
@@ -344,24 +276,6 @@ class Query(AndOrMixin):
 
         return super(Query, self).__or__(other)
 
-    def __call__(self, element):
-        """
-        Run the test on the element.
-
-        :param element: The dict that we will run our tests against.
-        :type element: dict
-        """
-
-        # Check for key existence
-        if self._key not in element:
-            return False
-
-        # Check, if a comparator has been set
-        if self._cmp:
-            return self._cmp(element[self._key])
-        else:
-            return True  # Key exists
-
     def _update_repr(self, operator, value):
         """
         Update the current test's ``repr``.
@@ -371,12 +285,6 @@ class Query(AndOrMixin):
 
     def __repr__(self):
         return self._repr
-
-    def __hash__(self):
-        # Queries have to be hashable because the query cache is implemented
-        # as an dict where the keys are Query objects. The hash should be
-        # the same for objects with the same, so we can use the repr for this.
-        return hash(repr(self))
 
 where = Query
 
