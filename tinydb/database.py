@@ -491,11 +491,9 @@ class SmartCacheTable(Table):
             _update = lambda data, eid: data[eid].update(fields)
 
         def process(data, eid):
-            old_value = data[eid].copy()
 
             # Update element
             _update(data, eid)
-            new_value = data[eid]
 
             # Update query cache
             for query in self._query_cache:
@@ -507,6 +505,8 @@ class SmartCacheTable(Table):
                 elif query(new_value):
                     # Add new value to cache
                     results.append(new_value)
+            new_value = data[eid]
+            old_value = data[eid].copy()
 
         self.process_elements(process, cond, eids)
 
