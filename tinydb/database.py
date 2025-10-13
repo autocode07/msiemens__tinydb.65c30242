@@ -511,21 +511,16 @@ class SmartCacheTable(Table):
         self.process_elements(process, cond, eids)
 
     def remove(self, cond=None, eids=None):
-        # See Table.remove
+        """
+        Remove all matching elements.
 
-        def process(data, eid):
-            # Update query cache
-            for query in self._query_cache:
-                results = self._query_cache[query]
-                try:
-                    results.remove(data[eid])
-                except ValueError:
-                    pass
+        :param cond: the condition to check against
+        :type cond: query
+        :param eids: a list of element IDs
+        :type eids: list
+        """
 
-            # Remove element
-            data.pop(eid)
-
-        self.process_elements(process, cond, eids)
+        self.process_elements(lambda data, eid: data.pop(eid), cond, eids)
 
     def purge(self):
         # See Table.purge
