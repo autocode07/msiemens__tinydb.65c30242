@@ -111,11 +111,7 @@ class TinyDB(object):
         """
 
         if table is not None:
-            # Read specific table
-            try:
-                return self._read()[table]
-            except (KeyError, TypeError):
-                return {}
+            pass
 
         # Read all tables
         try:
