@@ -499,7 +499,6 @@ class SmartCacheTable(Table):
 
             # Update query cache
             for query in self._query_cache:
-                results = self._query_cache[query]
                 if query(old_value):
                     # Remove old value from cache
                     results.remove(old_value)
