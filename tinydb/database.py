@@ -30,22 +30,35 @@ class TinyDB(object):
     and getting tables.
     """
 
-    def __init__(self, *args, **kwargs):
+    def _read(self, table=None):
         """
-        Create a new instance of TinyDB.
+        Reading access to the backend.
 
-        All arguments and keyword arguments will be passed to the underlying
-        storage class (default: :class:`~tinydb.storages.JSONStorage`).
-
-        :param storage: The class of the storage to use. Will be initialized
-                        with ``args`` and ``kwargs``.
+        :param table: The table, we want to read, or None to read the 'all
+        tables' dict.
+        :type table: str or None
+        :returns: all values
+        :rtype: dict
         """
-        storage = kwargs.pop('storage', JSONStorage)
-        #: :type: Storage
-        self._storage = storage(*args, **kwargs)
 
-        self._table_cache = {}
-        self._table = self.table('_default')
+        if table is not None:
+            # Read specific table
+            try:
+                return self._read()[table]
+            except (KeyError, TypeError):
+                return {}
+
+        # Read all tables
+        try:
+            return self._storage.read()
+        except ValueError:
+            return {}
+
+    def __getattr__(self, name):
+        """
+        Forward all unknown attribute calls to the underlying standard table.
+        """
+        return getattr(self._table, name)
 
     def table(self, name='_default', smart_cache=False, **options):
         """
@@ -83,45 +96,24 @@ class TinyDB(object):
 
         return table
 
-    def tables(self):
+    def __enter__(self):
         """
-        Get the names of all tables in the database.
-
-        :returns: a set of table names
-        :rtype: set[str]
+        See :meth:`.Table.__enter__`
         """
-        return set(self._read().keys())
+        return self._table.__enter__()
 
-    def purge_tables(self):
+    # Methods that are executed on the default table
+    # Because magic methods are not handlet by __getattr__ we need to forward
+    # them manually here
+
+    def __len__(self):
         """
-        Purge all tables from the database. **CANNOT BE REVERSED!**
+        Get the total number of elements in the DB.
+
+        >>> len(db)
+        0
         """
-        self._write({})
-        self._table_cache.clear()
-
-    def _read(self, table=None):
-        """
-        Reading access to the backend.
-
-        :param table: The table, we want to read, or None to read the 'all
-        tables' dict.
-        :type table: str or None
-        :returns: all values
-        :rtype: dict
-        """
-
-        if table is not None:
-            # Read specific table
-            try:
-                return self._read()[table]
-            except (KeyError, TypeError):
-                return {}
-
-        # Read all tables
-        try:
-            return self._storage.read()
-        except ValueError:
-            return {}
+        return len(self._table)
 
     def _write(self, values, table=None):
         """
@@ -145,24 +137,21 @@ class TinyDB(object):
         # Write all tables
         self._storage.write(values)
 
-    # Methods that are executed on the default table
-    # Because magic methods are not handlet by __getattr__ we need to forward
-    # them manually here
+    def purge_tables(self):
+        """
+        Purge all tables from the database. **CANNOT BE REVERSED!**
+        """
+        self._write({})
+        self._table_cache.clear()
 
-    def __len__(self):
+    def tables(self):
         """
-        Get the total number of elements in the DB.
+        Get the names of all tables in the database.
 
-        >>> len(db)
-        0
+        :returns: a set of table names
+        :rtype: set[str]
         """
-        return len(self._table)
-
-    def __enter__(self):
-        """
-        See :meth:`.Table.__enter__`
-        """
-        return self._table.__enter__()
+        return set(self._read().keys())
 
     def __exit__(self, *args):
         """
@@ -170,11 +159,22 @@ class TinyDB(object):
         """
         return self._table.__exit__(*args)
 
-    def __getattr__(self, name):
+    def __init__(self, *args, **kwargs):
         """
-        Forward all unknown attribute calls to the underlying standard table.
+        Create a new instance of TinyDB.
+
+        All arguments and keyword arguments will be passed to the underlying
+        storage class (default: :class:`~tinydb.storages.JSONStorage`).
+
+        :param storage: The class of the storage to use. Will be initialized
+                        with ``args`` and ``kwargs``.
         """
-        return getattr(self._table, name)
+        storage = kwargs.pop('storage', JSONStorage)
+        #: :type: Storage
+        self._storage = storage(*args, **kwargs)
+
+        self._table_cache = {}
+        self._table = self.table('_default')
 
 
 class Table(object):
