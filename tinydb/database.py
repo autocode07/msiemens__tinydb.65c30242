@@ -19,7 +19,6 @@ class Element(dict):
 
         if value is not None:
             self.update(value)
-            self.eid = eid
 
 
 class TinyDB(object):
