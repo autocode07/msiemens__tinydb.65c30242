@@ -282,16 +282,6 @@ class Table(object):
         """
         return len(self._read())
 
-    def all(self):
-        """
-        Get all elements stored in the table.
-
-        :returns: a list with all elements.
-        :rtype: list[Element]
-        """
-
-        return list(self._read().values())
-
     def insert(self, element):
         """
         Insert a new element into the table.
@@ -413,26 +403,6 @@ class Table(object):
         """
 
         return len(self.search(cond))
-
-    def contains(self, cond=None, eids=None):
-        """
-        Check wether the database contains an element matching a condition or
-        an ID.
-
-        If ``eids`` is set, it checks if the db contains an element with one
-        of the specified.
-
-        :param cond: the condition use
-        :type cond: Query
-        :param eids: the element IDs to look for
-        """
-
-        if eids is not None:
-            # Elements specified by ID
-            return any(self.get(eid=eid) for eid in eids)
-
-        # Element specified by condition
-        return self.count(cond) > 0
 
     def __enter__(self):
         """
