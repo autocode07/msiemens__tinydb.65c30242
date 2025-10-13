@@ -398,9 +398,6 @@ class Table(object):
         if eid is not None:
             # Element specified by ID
             return self._read().get(eid, None)
-
-        # Element specified by condition
-        elements = self.search(cond)
         if elements:
             return elements[0]
 
